@@ -37,7 +37,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
         _JudbSmnSkill, _JudgSmnHealSkill, _JudgSmnCureSkill,
         _JudgHealPartySkill, _JudgCurePartySkill, _JudgPartyDrop, _JudgSmnHealPartySkill, _JudgSmnCurePartySkill;
     var _AvoidCalc, _CriCalc, _CriCalcDamage, _AttCalcDamage, _SkillCalcDamage, _AuraCalc, _getCurrVitality;
-    var _RemoveCC, _ClearMobProvo, _isSummonMob, _addRecordMob;
+    var _RemoveCC, _ClearMobProvo, _ApplyMobCC, _isSummonMob, _addRecordMob;
 
     _Start = function(_userObj, _count, _option, _summonitem, _boss, _mercentlist, _MercenaryManager, _rank, _needap) {
         var rtnStr = "";
@@ -1078,14 +1078,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                     rtnStr += BattleLogFlag?"":("  - " + _moblist[i].name + "의 Hp가 " + tmpHp + " -> " + mobHP[i] + "로 줄어듬\n");
 
                                     if(tmpSkill.cc !== null ) {
-                                        rtnStr += BattleLogFlag?"":(tmpSkill.comment + "\n");
-                                        if(mobEffect[i].n_dth) {
-                                            tmpSkill.cc.deathcount = ((mobCC[i].deathcount > 1)?(mobCC[i].deathcount - 1):mobCC[i].deathcount);
-                                            rtnStr += BattleLogFlag?"":("  - " + tmpSkill.cc.name + "의 중복효과로 죽음의 선고 카운터를 하나 줄입니다. \n");
-                                        }
-                                        mobCC[i] = tmpSkill.cc;
-                                        if(mobCC[i].effect.indexOf("provo") !== -1)
-                                            mobCC[i].provo = -1;
+                                        rtnStr += _ApplyMobCC(mobCC, mobEffect, i, tmpSkill.cc, -1, BattleLogFlag, tmpSkill.comment);
                                     }
 
                                     if(mobHP[i] === 0) {
@@ -1131,14 +1124,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                 }
                                 else {
                                     if(tmpSkill.cc !== null ) {
-                                        rtnStr += BattleLogFlag?"":(tmpSkill.comment + "\n");
-                                        if(mobEffect[i].n_dth) {
-                                            tmpSkill.cc.deathcount = ((mobCC[i].deathcount > 1)?(mobCC[i].deathcount - 1):mobCC[i].deathcount);
-                                            rtnStr += BattleLogFlag?"":("  - " + tmpSkill.cc.name + "의 중복효과로 죽음의 선고 카운터를 하나 줄입니다. \n");
-                                        }
-                                        mobCC[i] = tmpSkill.cc;
-                                        if(mobCC[i].effect.indexOf("provo") !== -1)
-                                            mobCC[i].provo = -1;
+                                        rtnStr += _ApplyMobCC(mobCC, mobEffect, i, tmpSkill.cc, -1, BattleLogFlag, tmpSkill.comment);
                                     }
                                     rtnStr += BattleLogFlag?"":("  - " +  _moblist[i].name + "이(가) 회피\n");
                                 }
@@ -1517,14 +1503,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                         rtnStr += BattleLogFlag?"":("  - " + _moblist[j].name + "의 Hp가 " + tmpHp + " -> " + mobHP[j] + "로 줄어듬\n");
 
                                         if(tmpSkill.cc !== null ) {
-                                            rtnStr += BattleLogFlag?"":(tmpSkill.comment + "\n");
-                                            if(mobEffect[j].n_dth) {
-                                                tmpSkill.cc.deathcount = ((mobCC[j].deathcount > 1)?(mobCC[j].deathcount - 1):mobCC[j].deathcount);
-                                                rtnStr += BattleLogFlag?"":("  - " + tmpSkill.cc.name + "의 중복효과로 죽음의 선고 카운터를 하나 줄입니다. \n");
-                                            }
-                                            mobCC[j] = tmpSkill.cc;
-                                            if(mobCC[j].effect.indexOf("provo") !== -1)
-                                                mobCC[j].provo = ourList[i];
+                                            rtnStr += _ApplyMobCC(mobCC, mobEffect, j, tmpSkill.cc, ourList[i], BattleLogFlag, tmpSkill.comment);
                                         }
 
                                         if(mobHP[j] === 0)
@@ -1573,14 +1552,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                     }
                                     else {
                                         if(tmpSkill.cc !== null ) {
-                                            rtnStr += BattleLogFlag?"":(tmpSkill.comment + "\n");
-                                            if(mobEffect[j].n_dth) {
-                                                tmpSkill.cc.deathcount = ((mobCC[j].deathcount > 1)?(mobCC[j].deathcount - 1):mobCC[j].deathcount);
-                                                rtnStr += BattleLogFlag?"":("  - " + tmpSkill.cc.name + "의 중복효과로 죽음의 선고 카운터를 하나 줄입니다. \n");
-                                            }
-                                            mobCC[j] = tmpSkill.cc;
-                                            if(mobCC[j].effect.indexOf("provo") !== -1)
-                                                mobCC[j].provo = ourList[i];
+                                            rtnStr += _ApplyMobCC(mobCC, mobEffect, j, tmpSkill.cc, ourList[i], BattleLogFlag, tmpSkill.comment);
                                         }
                                         rtnStr += BattleLogFlag?"":("  - " +  _moblist[j].name + "이(가) 회피\n");
                                     }
@@ -1938,14 +1910,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                         rtnStr += BattleLogFlag?"":("  - " + _moblist[j].name + "의 Hp가 " + tmpHp + " -> " + mobHP[j] + "로 줄어듬\n");
 
                                         if(tmpSkill.cc !== null ) {
-                                            rtnStr += BattleLogFlag?"":(tmpSkill.comment + "\n");
-                                            if(mobEffect[j].n_dth) {
-                                                tmpSkill.cc.deathcount = ((mobCC[j].deathcount > 1)?(mobCC[j].deathcount - 1):mobCC[j].deathcount);
-                                                rtnStr += BattleLogFlag?"":("  - " + tmpSkill.cc.name + "의 중복효과로 죽음의 선고 카운터를 하나 줄입니다. \n");
-                                            }
-                                            mobCC[j] = tmpSkill.cc;
-                                            if(mobCC[j].effect.indexOf("provo") !== -1)
-                                                mobCC[j].provo = ourList[i];
+                                            rtnStr += _ApplyMobCC(mobCC, mobEffect, j, tmpSkill.cc, ourList[i], BattleLogFlag, tmpSkill.comment);
                                         }
 
                                         if(mobHP[j] === 0)
@@ -1994,14 +1959,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                     }
                                     else {
                                         if(tmpSkill.cc !== null ) {
-                                            rtnStr += BattleLogFlag?"":(tmpSkill.comment + "\n");
-                                            if(mobEffect[j].n_dth) {
-                                                tmpSkill.cc.deathcount = ((mobCC[j].deathcount > 1)?(mobCC[j].deathcount - 1):mobCC[j].deathcount);
-                                                rtnStr += BattleLogFlag?"":("  - " + tmpSkill.cc.name + "의 중복효과로 죽음의 선고 카운터를 하나 줄입니다. \n");
-                                            }
-                                            mobCC[j] = tmpSkill.cc;
-                                            if(mobCC[j].effect.indexOf("provo") !== -1)
-                                                mobCC[j].provo = ourList[i];
+                                            rtnStr += _ApplyMobCC(mobCC, mobEffect, j, tmpSkill.cc, ourList[i], BattleLogFlag, tmpSkill.comment);
                                         }
                                         rtnStr += BattleLogFlag?"":("  - " +  _moblist[j].name + "이(가) 회피\n");
                                     }
@@ -3104,14 +3062,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                         rtnStr += "  - " + _moblist[j].name + "의 Hp가 " + tmpHp + " -> " + mobHP[j] + "로 줄어듬\n";
     
                                         if(tmpSkill.cc !== null ) {
-                                            rtnStr += tmpSkill.comment + "\n";
-                                            if(mobEffect[j].n_dth) {
-                                                tmpSkill.cc.deathcount = ((mobCC[j].deathcount > 1)?(mobCC[j].deathcount - 1):mobCC[j].deathcount);
-                                                rtnStr += "  - " + tmpSkill.cc.name + "의 중복효과로 죽음의 선고 카운터를 하나 줄입니다. \n";
-                                            }
-                                            mobCC[j] = tmpSkill.cc;
-                                            if(mobCC[j].effect.indexOf("provo") !== -1)
-                                                mobCC[j].provo = ourList[i];
+                                            rtnStr += _ApplyMobCC(mobCC, mobEffect, j, tmpSkill.cc, ourList[i], false, tmpSkill.comment);
                                         }
         
                                         if(mobHP[j] === 0) {
@@ -3155,14 +3106,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                     }
                                     else {
                                         if(tmpSkill.cc !== null ) {
-                                            rtnStr += tmpSkill.comment + "\n";
-                                            if(mobEffect[j].n_dth) {
-                                                tmpSkill.cc.deathcount = ((mobCC[j].deathcount > 1)?(mobCC[j].deathcount - 1):mobCC[j].deathcount);
-                                                rtnStr += "  - " + tmpSkill.cc.name + "의 중복효과로 죽음의 선고 카운터를 하나 줄입니다. \n";
-                                            }
-                                            mobCC[j] = tmpSkill.cc;
-                                            if(mobCC[j].effect.indexOf("provo") !== -1)
-                                                mobCC[j].provo = ourList[i];
+                                            rtnStr += _ApplyMobCC(mobCC, mobEffect, j, tmpSkill.cc, ourList[i], false, tmpSkill.comment);
                                         }
                                         rtnStr += "  - " +  _moblist[j].name + "이(가) 회피\n";
                                     }
@@ -3480,14 +3424,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                         rtnStr += "  - " + _moblist[j].name + "의 Hp가 " + tmpHp + " -> " + mobHP[j] + "로 줄어듬\n";
 
                                         if(tmpSkill.cc !== null ) {
-                                            rtnStr += tmpSkill.comment + "\n";
-                                            if(mobEffect[j].n_dth) {
-                                                tmpSkill.cc.deathcount = ((mobCC[j].deathcount > 1)?(mobCC[j].deathcount - 1):mobCC[j].deathcount);
-                                                rtnStr += "  - " + tmpSkill.cc.name + "의 중복효과로 죽음의 선고 카운터를 하나 줄입니다. \n";
-                                            }
-                                            mobCC[j] = tmpSkill.cc;
-                                            if(mobCC[j].effect.indexOf("provo") !== -1)
-                                                mobCC[j].provo = ourList[i];
+                                            rtnStr += _ApplyMobCC(mobCC, mobEffect, j, tmpSkill.cc, ourList[i], false, tmpSkill.comment);
                                         }
 
                                         if(mobHP[j] === 0)
@@ -3532,14 +3469,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                     }
                                     else {
                                         if(tmpSkill.cc !== null ) {
-                                            rtnStr += tmpSkill.comment + "\n";
-                                            if(mobEffect[j].n_dth) {
-                                                tmpSkill.cc.deathcount = ((mobCC[j].deathcount > 1)?(mobCC[j].deathcount - 1):mobCC[j].deathcount);
-                                                rtnStr += "  - " + tmpSkill.cc.name + "의 중복효과로 죽음의 선고 카운터를 하나 줄입니다. \n";
-                                            }
-                                            mobCC[j] = tmpSkill.cc;
-                                            if(mobCC[j].effect.indexOf("provo") !== -1)
-                                                mobCC[j].provo = ourList[i];
+                                            rtnStr += _ApplyMobCC(mobCC, mobEffect, j, tmpSkill.cc, ourList[i], false, tmpSkill.comment);
                                         }
                                         rtnStr += "  - " +  _moblist[j].name + "이(가) 회피\n";
                                     }
@@ -6182,6 +6112,18 @@ function Hunting(_recordManager, _petManager, _eventManager) {
         return rtnValue;
     };
 
+    // 몬스터에게 스킬 CC를 건다. 같은 즉사CC면 카운터를 하나 줄이고, 로그 문자열을 반환한다.
+    _ApplyMobCC = function(_mobCC, _mobEffect, _idx, _cc, _provo, _hideLog, _comment) {
+        var rtnStr = _comment + "\n";
+        if(_mobEffect[_idx].n_dth) {
+            _cc.deathcount = ((_mobCC[_idx].deathcount > 1)?(_mobCC[_idx].deathcount - 1):_mobCC[_idx].deathcount);
+            rtnStr += "  - " + _cc.name + "의 중복효과로 죽음의 선고 카운터를 하나 줄입니다. \n";
+        }
+        _mobCC[_idx] = _cc;
+        if(_cc.effect.indexOf("provo") !== -1)
+            _mobCC[_idx].provo = _provo;
+        return _hideLog?"":rtnStr;
+    };
     _ClearMobProvo = function(_mobCC, _target) {
         for(var c = 0; c < _mobCC.length; ++c) {
             if(_mobCC[c].provo === _target)
