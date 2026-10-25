@@ -37,7 +37,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
         _JudbSmnSkill, _JudgSmnHealSkill, _JudgSmnCureSkill,
         _JudgHealPartySkill, _JudgCurePartySkill, _JudgPartyDrop, _JudgSmnHealPartySkill, _JudgSmnCurePartySkill;
     var _AvoidCalc, _CriCalc, _CriCalcDamage, _AttCalcDamage, _SkillCalcDamage, _AuraCalc, _getCurrVitality;
-    var _RemoveCC, _isSummonMob, _addRecordMob;
+    var _RemoveCC, _ClearMobProvo, _isSummonMob, _addRecordMob;
 
     _Start = function(_userObj, _count, _option, _summonitem, _boss, _mercentlist, _MercenaryManager, _rank, _needap) {
         var rtnStr = "";
@@ -637,10 +637,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                         if(_userObj.getAbility().hp === 0)
                         {
                             rtnStr += BattleLogFlag?"":("  - " + _userObj.name + "이(가) 정신을 잃었습니다\n");
-                            for(c = 0; c < mobCC.length; ++c) {
-                                if(mobCC[c].provo === -1)
-                                    mobCC[c].provo = Not_ProvoTarget;
-                            }
+                            _ClearMobProvo(mobCC, -1);
 
                             retireList.push(-1);
                             ourList.splice(ourList.indexOf(-1),1);
@@ -682,10 +679,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                         userCC.deathcount--;
                         if(userCC.deathcount === 0) {
                             rtnStr += BattleLogFlag?"":("  - " + userCC.name + "의 효과로 " + _userObj.name + "는 즉사 합니다.\n");
-                            for(c = 0; c < mobCC.length; ++c) {
-                                if(mobCC[c].provo === -1)
-                                    mobCC[c].provo = Not_ProvoTarget;
-                            }
+                            _ClearMobProvo(mobCC, -1);
 
                             retireList.push(-1);
                             ourList.splice(ourList.indexOf(-1),1);
@@ -1186,10 +1180,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                 if(targetmercent.hp === 0)
                                 {
                                     rtnStr += BattleLogFlag?"":("  - " + targetmercent.name + "이(가) 정신을 잃었습니다\n");
-                                    for(c = 0; c < mobCC.length; ++c) {
-                                        if(mobCC[c].provo === mercentidx)
-                                            mobCC[c].provo = Not_ProvoTarget;
-                                    }
+                                    _ClearMobProvo(mobCC, mercentidx);
                                     retireList.push(ourList[i]);
                                     ourList.splice(ourList.indexOf(ourList[i]),1);
                                     merattspdCounter[mercentidx] = AttMaxSpd;
@@ -1224,10 +1215,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                 merCC[mercentidx].deathcount--;
                                 if(merCC[mercentidx].deathcount === 0) {
                                     rtnStr += BattleLogFlag?"":("  - " + merCC[mercentidx].name + "의 효과로 " + targetmercent.name + "는 즉사 합니다.\n");
-                                    for(c = 0; c < mobCC.length; ++c) {
-                                        if(mobCC[c].provo === mercentidx)
-                                            mobCC[c].provo = Not_ProvoTarget;
-                                    }
+                                    _ClearMobProvo(mobCC, mercentidx);
 
                                     retireList.push(ourList[i]);
                                     ourList.splice(ourList.indexOf(ourList[i]),1);
@@ -2436,10 +2424,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                     {
                                         rtnStr += BattleLogFlag?"":("  - " + ((tmpOur === -1)?_userObj.name:(_isSummonMob(tmpOur)?summonlist[summonIdx].mobname:_mercentlist[tmpOur].name)) + "이(가) 정신을 잃었습니다\n");
 
-                                        for(c = 0; c < mobCC.length; ++c) {
-                                            if(mobCC[c].provo === j)
-                                                mobCC[c].provo = Not_ProvoTarget;
-                                        }
+                                        _ClearMobProvo(mobCC, j);
 
                                         if(tmpOur !== -1 && !_isSummonMob(tmpOur)){
                                             var tmpaura = merAura[merMatchingTable[tmpOur]];
@@ -2728,10 +2713,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
             
                                 if(userObj.getAbility().hp === 0) {
                                     rtnStr += "  - " + userObj.name + "이(가) 정신을 잃었습니다\n";
-                                    for(c = 0; c < mobCC.length; ++c) {
-                                        if(mobCC[c].provo === userIdx)
-                                            mobCC[c].provo = Not_ProvoTarget;
-                                    }
+                                    _ClearMobProvo(mobCC, userIdx);
 
                                     retireList.push(userIdx);
                                     ourList.splice(ourList.indexOf(userIdx),1);
@@ -2763,10 +2745,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                 userCC[userIdx].deathcount--;
                                 if(userCC[userIdx].deathcount === 0) {
                                     rtnStr += "  - " + userCC[userIdx].name + "의 효과로 " + userObj.name + "는 즉사 합니다.\n";
-                                    for(c = 0; c < mobCC.length; ++c) {
-                                        if(mobCC[c].provo === userIdx)
-                                            mobCC[c].provo = Not_ProvoTarget;
-                                    }
+                                    _ClearMobProvo(mobCC, userIdx);
         
                                     retireList.push(userIdx);
                                     ourList.splice(ourList.indexOf(userIdx),1);
@@ -3211,10 +3190,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
 
                         if(targetsummon.keepturn <= 0) {
                             rtnStr += "  - " + targetsummon.mobname + "이(가) 유지 시간이 종료 되어 소멸됩니다.\n\n";
-                            for(c = 0; c < mobCC.length; ++c) {
-                                if(mobCC[c].provo === summonOriginIdx)
-                                    mobCC[c].provo = Not_ProvoTarget;
-                            }
+                            _ClearMobProvo(mobCC, summonOriginIdx);
                             ourList.splice(ourList.indexOf(summonOriginIdx),1);
                             targetsummon.ability.hp = 0;
                             smnattspdCounter[summonUserIdx][summonIdx] = AttMaxSpd;
@@ -3236,10 +3212,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                 if(targetsummon.ability.hp === 0)
                                 {
                                     rtnStr += "  - " + targetsummon.mobname + "이(가) 정신을 잃었습니다\n";
-                                    for(c = 0; c < mobCC.length; ++c) {
-                                        if(mobCC[c].provo === summonOriginIdx)
-                                            mobCC[c].provo = Not_ProvoTarget;
-                                    }
+                                    _ClearMobProvo(mobCC, summonOriginIdx);
 
                                     ourList.splice(ourList.indexOf(summonOriginIdx),1);
                                     smnattspdCounter[summonUserIdx][summonIdx] = AttMaxSpd;
@@ -3272,10 +3245,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                 smnCC[summonUserIdx][summonIdx].deathcount--;
                                 if(smnCC[summonUserIdx][summonIdx].deathcount === 0) {
                                     rtnStr += "  - " + smnCC[summonUserIdx][summonIdx].name + "의 효과로 " + targetsummon.mobname + "는 즉사 합니다.\n";
-                                    for(c = 0; c < mobCC.length; ++c) {
-                                        if(mobCC[c].provo === summonOriginIdx)
-                                            mobCC[c].provo = Not_ProvoTarget;
-                                    }
+                                    _ClearMobProvo(mobCC, summonOriginIdx);
 
                                     ourList.splice(ourList.indexOf(summonOriginIdx),1);
                                     targetsummon.ability.hp = 0;
@@ -3968,10 +3938,7 @@ function Hunting(_recordManager, _petManager, _eventManager) {
                                     {
                                         rtnStr += "  - " + (_isSummonMob(tmpOur)?summonlist[summonUserIdx][summonIdx].mobname:_userlist[tmpOur].name) + "이(가) 정신을 잃었습니다\n";
 
-                                        for(c = 0; c < mobCC.length; ++c) {
-                                            if(mobCC[c].provo === j)
-                                                mobCC[c].provo = Not_ProvoTarget;
-                                        }
+                                        _ClearMobProvo(mobCC, j);
 
                                         if(!_isSummonMob(tmpOur))
                                             retireList.push(tmpOur);
@@ -6215,6 +6182,12 @@ function Hunting(_recordManager, _petManager, _eventManager) {
         return rtnValue;
     };
 
+    _ClearMobProvo = function(_mobCC, _target) {
+        for(var c = 0; c < _mobCC.length; ++c) {
+            if(_mobCC[c].provo === _target)
+                _mobCC[c].provo = Not_ProvoTarget;
+        }
+    };
     _RemoveCC = function(_cc, _effect) {
         if(_cc !== null) {
             _cc.name = "";
