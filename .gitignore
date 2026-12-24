@@ -150,3 +150,12 @@ vite.config.ts.timestamp-*
 
 # 로컬 데이터베이스 파일은 저장소에 포함하지 않습니다.
 /database/
+
+# Resource: 샘플 DB(Resource/**/DB/)만 저장소에 포함하고 나머지는 제외
+Resource/**
+!Resource/**/
+!Resource/**/DB/
+!Resource/**/DB/**
+
+# 프로젝트 설정 파일
+project.json
